@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - Barbería Elite Pro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FullCalendar -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/main.min.css"
+      rel="stylesheet"
+    />
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.12/dist/sweetalert2.all.min.js"></script>
+    <!-- DataTables -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#111827",
+              secondary: "#d97706",
+              accent: "#1f2937",
+              success: "#10b981",
+              danger: "#ef4444",
+              info: "#3b82f6",
+            },
+            fontFamily: {
+              sans: ['"Inter"', "sans-serif"],
+              serif: ['"DM Serif Display"', "serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display&display=swap");
+
+      .sidebar {
+        transition: all 0.3s ease;
+      }
+
+      .sidebar.collapsed {
+        width: 80px;
+      }
+
+      .sidebar.collapsed .sidebar-text {
+        display: none;
+      }
+
+      .sidebar.collapsed .logo-text {
+        display: none;
+      }
+
+      .sidebar.collapsed .expand-icon {
+        transform: rotate(180deg);
+      }
+
+      .fc-daygrid-event {
+        cursor: pointer;
+        border-radius: 4px;
+      }
+
+      .fc-event-main {
+        padding: 2px 4px;
+        font-weight: 500;
+      }
+
+      .fc-toolbar-title {
+        font-family: '"DM Serif Display"', serif;
+        color: #111827;
+      }
+
+      .reservation-card {
+        transition: all 0.2s ease;
+      }
+
+      .reservation-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .tab-button.active {
+        border-bottom: 2px solid #d97706;
+        color: #d97706;
+      }
+
+      /* DataTables customization */
+      .dataTables_wrapper .dataTables_paginate .paginate_button {
+        padding: 0.3em 0.8em;
+        margin-left: 2px;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.375rem;
+      }
+
+      .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: #d97706;
+        color: white !important;
+        border: 1px solid #d97706;
+      }
+    </style>
+  </head>
+
+  <body class="bg-gray-100 font-sans">
+    <!-- Admin Layout -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- Sidebar -->
+      <div
+        id="sidebar"
+        class="sidebar bg-primary text-white w-64 flex flex-col"
+      >
+        <div
+          class="p-4 flex items-center justify-between border-b border-gray-700"
+        >
+          <div class="flex items-center space-x-2">
+            <i class="fas fa-cut text-secondary text-2xl"></i>
+            <span class="logo-text text-xl font-bold font-serif"
+              >ELITE PRO</span
+            >
+          </div>
+          <button id="toggleSidebar" class="text-gray-300 hover:text-white">
+            <i class="fas fa-chevron-left expand-icon"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-4">
+          <nav>
+            <div class="px-4 mb-6">
+              <p class="text-gray-400 uppercase text-xs font-bold sidebar-text">
+                Principal
+              </p>
+            </div>
+            <ul>
+              <li>
+                <a
+                  href="#dashboard"
+                  class="flex items-center px-4 py-3 text-white bg-gray-800 tab-link"
+                  data-tab="dashboard"
+                >
+                  <i class="fas fa-tachometer-alt mr-3"></i>
+                  <span class="sidebar-text">Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#reservations"
+                  class="flex items-center px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-800 tab-link"
+                  data-tab="reservations"
+                >
+                  <i class="fas fa-calendar-check mr-3"></i>
+                  <span class="sidebar-text">Reservaciones</span>
+                  <span
+                    class="ml-auto bg-secondary text-xs font-bold px-2 py-1 rounded-full sidebar-text"
+                    >15</span
+                  >
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#services"
+                  class="flex items-center px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-800 tab-link"
+                  data-tab="services"
+                >
+                  <i class="fas fa-cut mr-3"></i>
+                  <span class="sidebar-text">Servicios</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#promotions"
+                  class="flex items-center px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-800 tab-link"
+                  data-tab="promotions"
+                >
+                  <i class="fas fa-tag mr-3"></i>
+                  <span class="sidebar-text">Promociones</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#barbers"
+                  class="flex items-center px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-800 tab-link"
+                  data-tab="barbers"
+                >
+                  <i class="fas fa-user-tie mr-3"></i>
+                  <span class="sidebar-text">Barberos</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#reports"
+                  class="flex items-center px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-800 tab-link"
+                  data-tab="reports"
+                >
+                  <i class="fas fa-chart-bar mr-3"></i>
+                  <span class="sidebar-text">Reportes</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="px-4 mt-8 mb-6">
+              <p class="text-gray-400 uppercase text-xs font-bold sidebar-text">
+                Configuración
+              </p>
+            </div>
+            <ul>
+              <li>
+                <a
+                  href="#settings"
+                  class="flex items-center px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-800 tab-link"
+                  data-tab="settings"
+                >
+                  <i class="fas fa-cog mr-3"></i>
+                  <span class="sidebar-text">Ajustes</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#business-hours"
+                  class="flex items-center px-4 py-3 text-gray-300 hover:text-white hover:bg-gray-800 tab-link"
+                  data-tab="business-hours"
+                >
+                  <i class="fas fa-clock mr-3"></i>
+                  <span class="sidebar-text">Horario</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="p-4 border-t border-gray-700">
+          <div class="flex items-center">
+            <img
+              src="https://picsum.photos/200?random=admin"
+              alt="Admin profile"
+              class="w-10 h-10 rounded-full"
+            />
+            <div class="ml-3 sidebar-text">
+              <p class="text-white font-medium">Admin</p>
+              <p class="text-gray-400 text-sm">Administrador</p>
+            </div>
+            <button class="ml-auto text-gray-400 hover:text-white sidebar-text">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 overflow-auto">
+        <!-- Top Navigation -->
+        <header class="bg-white shadow-sm">
+          <div class="flex justify-between items-center px-6 py-4">
+            <h1 id="pageTitle" class="text-2xl font-bold text-gray-800">
+              Panel de Administración
+            </h1>
+            <div class="flex items-center space-x-4">
+              <button class="text-gray-600 hover:text-gray-900">
+                <i class="fas fa-bell"></i>
+                <span
+                  class="absolute top-3 right-3 h-2 w-2 rounded-full bg-red-500"
+                ></span>
+              </button>
+              <div class="relative">
+                <input
+                  type="text"
+                  placeholder="Buscar..."
+                  class="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                />
+                <i
+                  class="fas fa-search absolute left-3 top-3 text-gray-400"
+                ></i>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <main class="p-6">
+          <!-- Dashboard Tab -->
+          <div id="dashboard" class="tab-content active">
+            <div
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+            >
+              <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-gray-500">Reservas Hoy</p>
+                    <h3 class="text-3xl font-bold mt-2">8</h3>
+                  </div>
+                  <div class="bg-amber-100 p-3 rounded-full">
+                    <i class="fas fa-calendar-day text-amber-600 text-xl"></i>
+                  </div>
+                </div>
+                <p class="text-green-500 text-sm mt-2">
+                  <i class="fas fa-arrow-up mr-1"></i> 2 más que ayer
+                </p>
+              </div>
+
+              <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-gray-500">Ingresos Hoy</p>
+                    <h3 class="text-3xl font-bold mt-2">$420</h3>
+                  </div>
+                  <div class="bg-green-100 p-3 rounded-full">
+                    <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                  </div>
+                </div>
+                <p class="text-green-500 text-sm mt-2">
+                  <i class="fas fa-arrow-up mr-1"></i> 15% más que ayer
+                </p>
+              </div>
+
+              <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-gray-500">Clientes Nuevos</p>
+                    <h3 class="text-3xl font-bold mt-2">3</h3>
+                  </div>
+                  <div class="bg-blue-100 p-3 rounded-full">
+                    <i class="fas fa-user-plus text-blue-600 text-xl"></i>
+                  </div>
+                </div>
+                <p class="text-red-500 text-sm mt-2">
+                  <i class="fas fa-arrow-down mr-1"></i> 1 menos que ayer
+                </p>
+              </div>
+
+              <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-gray-500">Servicios Activos</p>
+                    <h3 class="text-3xl font-bold mt-2">6</h3>
+                  </div>
+                  <div class="bg-purple-100 p-3 rounded-full">
+                    <i class="fas fa-cut text-purple-600 text-xl"></i>
+                  </div>
+                </div>
+                <p class="text-gray-500 text-sm mt-2">Sin cambios</p>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+              <!-- Reservations Chart -->
+              <div class="bg-white rounded-xl shadow p-6 lg:col-span-2">
+                <div class="flex justify-between items-center mb-6">
+                  <h2 class="text-xl font-bold">Reservaciones por Semana</h2>
+                  <select
+                    class="border rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                  >
+                    <option>Esta Semana</option>
+                    <option>Semana Pasada</option>
+                    <option>Este Mes</option>
+                  </select>
+                </div>
+                <canvas id="reservationsChart" height="250"></canvas>
+              </div>
+
+              <!-- Services Distribution -->
+              <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-xl font-bold mb-6">
+                  Distribución de Servicios
+                </h2>
+                <canvas id="servicesChart" height="250"></canvas>
+              </div>
+            </div>
+
+            <!-- Upcoming Reservations -->
+            <div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+              <div class="px-6 py-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-bold">Próximas Reservaciones</h2>
+                <button class="text-sm text-secondary font-medium">
+                  Ver Todas
+                </button>
+              </div>
+              <div class="divide-y">
+                <!-- Reservation 1 -->
+                <div class="reservation-card p-6 hover:bg-gray-50">
+                  <div class="flex items-start justify-between">
+                    <div class="flex items-start space-x-4">
+                      <div class="bg-amber-100 text-amber-800 p-3 rounded-lg">
+                        <i class="fas fa-cut"></i>
+                      </div>
+                      <div>
+                        <h3 class="font-bold">Carlos Mendoza</h3>
+                        <p class="text-gray-600">
+                          Corte Clásico + Arreglo de Barba
+                        </p>
+                        <div
+                          class="flex items-center text-sm text-gray-500 mt-1"
+                        >
+                          <i class="far fa-clock mr-1"></i>
+                          <span>Hoy, 10:00 AM - 11:00 AM</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex space-x-2">
+                      <button
+                        class="text-white bg-green-500 hover:bg-green-600 px-3 py-1 rounded-lg text-sm"
+                      >
+                        <i class="fas fa-check mr-1"></i> Completar
+                      </button>
+                      <button
+                        class="text-white bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg text-sm"
+                      >
+                        <i class="fas fa-times mr-1"></i> Cancelar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Reservation 2 -->
+                <div class="reservation-card p-6 hover:bg-gray-50">
+                  <div class="flex items-start justify-between">
+                    <div class="flex items-start space-x-4">
+                      <div class="bg-blue-100 text-blue-800 p-3 rounded-lg">
+                        <i class="fas fa-user-tie"></i>
+                      </div>
+                      <div>
+                        <h3 class="font-bold">Alejandro Pérez</h3>
+                        <p class="text-gray-600">Afeitado Premium</p>
+                        <div
+                          class="flex items-center text-sm text-gray-500 mt-1"
+                        >
+                          <i class="far fa-clock mr-1"></i>
+                          <span>Hoy, 11:30 AM - 12:15 PM</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex space-x-2">
+                      <button
+                        class="text-white bg-green-500 hover:bg-green-600 px-3 py-1 rounded-lg text-sm"
+                      >
+                        <i class="fas fa-check mr-1"></i> Completar
+                      </button>
+                      <button
+                        class="text-white bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg text-sm"
+                      >
+                        <i class="fas fa-times mr-1"></i> Cancelar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Reservation 3 -->
+                <div class="reservation-card p-6 hover:bg-gray-50">
+                  <div class="flex items-start justify-between">
+                    <div class="flex items-start space-x-4">
+                      <div class="bg-purple-100 text-purple-800 p-3 rounded-lg">
+                        <i class="fas fa-crown"></i>
+                      </div>
+                      <div>
+                        <h3 class="font-bold">Miguel Ángel</h3>
+                        <p class="text-gray-600">Servicio Completo</p>
+                        <div
+                          class="flex items-center text-sm text-gray-500 mt-1"
+                        >
+                          <i class="far fa-clock mr-1"></i>
+                          <span>Hoy, 2:00 PM - 3:30 PM</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex space-x-2">
+                      <button
+                        class="text-white bg-green-500 hover:bg-green-600 px-3 py-1 rounded-lg text-sm"
+                      >
+                        <i class="fas fa-check mr-1"></i> Completar
+                      </button>
+                      <button
+                        class="text-white bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg text-sm"
+                      >
+                        <i class="fas fa-times mr-1"></i> Cancelar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calendar and Recent Activity -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Calendar -->
+              <div class="bg-white rounded-xl shadow p-6 lg:col-span-2">
+                <div id="adminCalendar"></div>
+              </div>
+
+              <!-- Recent Activity -->
+              <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-xl font-bold mb-6">Actividad Reciente</h2>
+                <div class="space-y-4">
+                  <div class="flex items-start">
+                    <div
+                      class="bg-green-100 text-green-800 p-2 rounded-full mr-3"
+                    >
+                      <i class="fas fa-check text-sm"></i>
+                    </div>
+                    <div>
+                      <p class="font-medium">Reserva completada</p>
+                      <p class="text-sm text-gray-500">
+                        Corte Clásico para Juan López
+                      </p>
+                      <p class="text-xs text-gray-400">Hace 30 minutos</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start">
+                    <div
+                      class="bg-blue-100 text-blue-800 p-2 rounded-full mr-3"
+                    >
+                      <i class="fas fa-plus text-sm"></i>
+                    </div>
+                    <div>
+                      <p class="font-medium">Nuevo servicio agregado</p>
+                      <p class="text-sm text-gray-500">
+                        Tratamiento Capilar Premium
+                      </p>
+                      <p class="text-xs text-gray-400">Hace 2 horas</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start">
+                    <div
+                      class="bg-amber-100 text-amber-800 p-2 rounded-full mr-3"
+                    >
+                      <i class="fas fa-tag text-sm"></i>
+                    </div>
+                    <div>
+                      <p class="font-medium">Promoción actualizada</p>
+                      <p class="text-sm text-gray-500">
+                        Pack Mensual ahora en $120
+                      </p>
+                      <p class="text-xs text-gray-400">Hace 5 horas</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start">
+                    <div class="bg-red-100 text-red-800 p-2 rounded-full mr-3">
+                      <i class="fas fa-times text-sm"></i>
+                    </div>
+                    <div>
+                      <p class="font-medium">Reserva cancelada</p>
+                      <p class="text-sm text-gray-500">
+                        Afeitado Premium para Luis García
+                      </p>
+                      <p class="text-xs text-gray-400">Ayer, 4:30 PM</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reservations Tab -->
+          <div id="reservations" class="tab-content">
+            <div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+              <div class="px-6 py-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-bold">Todas las Reservaciones</h2>
+                <div class="flex space-x-3">
+                  <select
+                    class="border rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                  >
+                    <option>Filtrar por estado</option>
+                    <option>Confirmadas</option>
+                    <option>Completadas</option>
+                    <option>Canceladas</option>
+                  </select>
+                  <button
+                    class="bg-secondary hover:bg-amber-700 text-white font-medium py-1 px-4 rounded-lg text-sm"
+                  >
+                    <i class="fas fa-plus mr-1"></i> Nueva
+                  </button>
+                </div>
+              </div>
+              <div class="p-6">
+                <table id="reservationsTable" class="w-full">
+                  <thead>
+                    <tr class="text-left border-b">
+                      <th class="pb-3">Cliente</th>
+                      <th class="pb-3">Servicio</th>
+                      <th class="pb-3">Barbero</th>
+                      <th class="pb-3">Fecha/Hora</th>
+                      <th class="pb-3">Estado</th>
+                      <th class="pb-3">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y">
+                    <tr>
+                      <td class="py-4">Carlos Mendoza</td>
+                      <td>Corte Clásico</td>
+                      <td>Alejandro</td>
+                      <td>15 Jun 2023, 10:00 AM</td>
+                      <td>
+                        <span
+                          class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs"
+                          >Confirmada</span
+                        >
+                      </td>
+                      <td>
+                        <button class="text-blue-500 hover:text-blue-700 mr-2">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button
+                          class="text-green-500 hover:text-green-700 mr-2"
+                        >
+                          <i class="fas fa-check"></i>
+                        </button>
+                        <button class="text-red-500 hover:text-red-700">
+                          <i class="fas fa-times"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- More reservation rows... -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Services Tab -->
+          <div id="services" class="tab-content">
+            <div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+              <div class="px-6 py-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-bold">Gestión de Servicios</h2>
+                <button
+                  id="addServiceBtn"
+                  class="bg-secondary hover:bg-amber-700 text-white font-medium py-1 px-4 rounded-lg text-sm"
+                >
+                  <i class="fas fa-plus mr-1"></i> Nuevo Servicio
+                </button>
+              </div>
+              <div class="p-6">
+                <table id="servicesTable" class="w-full">
+                  <thead>
+                    <tr class="text-left border-b">
+                      <th class="pb-3">Servicio</th>
+                      <th class="pb-3">Descripción</th>
+                      <th class="pb-3">Precio</th>
+                      <th class="pb-3">Duración</th>
+                      <th class="pb-3">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y">
+                    <tr>
+                      <td class="py-4">
+                        <div class="flex items-center">
+                          <div
+                            class="bg-amber-100 text-amber-800 p-2 rounded-lg mr-3"
+                          >
+                            <i class="fas fa-cut"></i>
+                          </div>
+                          <span>Corte Clásico</span>
+                        </div>
+                      </td>
+                      <td>Corte de pelo tradicional con tijeras y máquina</td>
+                      <td>$30</td>
+                      <td>30 min</td>
+                      <td>
+                        <button
+                          class="text-blue-500 hover:text-blue-700 mr-2 edit-service"
+                        >
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button
+                          class="text-red-500 hover:text-red-700 delete-service"
+                        >
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <!-- More service rows... -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Promotions Tab -->
+          <div id="promotions" class="tab-content">
+            <div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+              <div class="px-6 py-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-bold">Gestión de Promociones</h2>
+                <button
+                  id="addPromotionBtn"
+                  class="bg-secondary hover:bg-amber-700 text-white font-medium py-1 px-4 rounded-lg text-sm"
+                >
+                  <i class="fas fa-plus mr-1"></i> Nueva Promoción
+                </button>
+              </div>
+              <div class="p-6">
+                <div
+                  class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                >
+                  <!-- Promotion Card 1 -->
+                  <div
+                    class="promo-card bg-white rounded-xl shadow-md overflow-hidden border border-gray-200"
+                  >
+                    <div class="relative h-48">
+                      <img
+                        src="https://picsum.photos/600/400?random=10"
+                        alt="Promoción 1: Corte + Barba"
+                        class="w-full h-full object-cover"
+                      />
+                      <div
+                        class="absolute top-4 right-4 bg-secondary text-white px-3 py-1 rounded-full text-sm font-bold"
+                      >
+                        -20%
+                      </div>
+                    </div>
+                    <div class="p-6">
+                      <h3 class="text-xl font-bold mb-2">Combo Premium</h3>
+                      <p class="text-gray-600 mb-4">
+                        Corte de pelo clásico + arreglo de barba con tratamiento
+                        completo
+                      </p>
+                      <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-primary">$60</span>
+                        <span class="text-gray-400 line-through">$75</span>
+                      </div>
+                      <div class="flex justify-between mt-4">
+                        <button
+                          class="text-blue-500 hover:text-blue-700 edit-promo"
+                        >
+                          <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button
+                          class="text-red-500 hover:text-red-700 delete-promo"
+                        >
+                          <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- More promotion cards... -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reports Tab -->
+          <div id="reports" class="tab-content">
+            <div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+              <div class="px-6 py-4 border-b">
+                <h2 class="text-xl font-bold">Reportes y Estadísticas</h2>
+              </div>
+              <div class="p-6">
+                <div class="flex flex-wrap gap-4 mb-6">
+                  <button class="tab-button active" data-report="financial">
+                    Financieros
+                  </button>
+                  <button class="tab-button" data-report="services">
+                    Servicios
+                  </button>
+                  <button class="tab-button" data-report="clients">
+                    Clientes
+                  </button>
+                  <button class="tab-button" data-report="barbers">
+                    Barberos
+                  </button>
+                </div>
+
+                <div id="financialReport" class="report-content active">
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg border border-gray-200">
+                      <h3 class="text-lg font-bold mb-4">Ingresos Mensuales</h3>
+                      <canvas id="monthlyRevenueChart" height="250"></canvas>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg border border-gray-200">
+                      <h3 class="text-lg font-bold mb-4">Tipos de Pago</h3>
+                      <canvas id="paymentMethodsChart" height="250"></canvas>
+                    </div>
+                  </div>
+
+                  <div class="bg-white p-6 rounded-lg border border-gray-200">
+                    <h3 class="text-lg font-bold mb-4">Detalle de Ingresos</h3>
+                    <table id="financialTable" class="w-full">
+                      <thead>
+                        <tr class="text-left border-b">
+                          <th class="pb-3">Fecha</th>
+                          <th class="pb-3">Servicios</th>
+                          <th class="pb-3">Promociones</th>
+                          <th class="pb-3">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y">
+                        <tr>
+                          <td class="py-4">Junio 2023</td>
+                          <td>$3,450</td>
+                          <td>$1,200</td>
+                          <td class="font-bold">$4,650</td>
+                        </tr>
+                        <!-- More financial rows... -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Other report sections would go here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Other tabs (Barbers, Settings, Business Hours) would follow the same pattern -->
+
+          <!-- Settings Tab -->
+          <div id="settings" class="tab-content">
+            <div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+              <div class="px-6 py-4 border-b">
+                <h2 class="text-xl font-bold">Configuración del Sistema</h2>
+              </div>
+              <div class="p-6">
+                <form id="systemSettingsForm">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                      <h3 class="text-lg font-bold mb-4">
+                        Configuración General
+                      </h3>
+                      <div class="space-y-4">
+                        <div>
+                          <label class="block text-gray-700 mb-2"
+                            >Nombre del Negocio*</label
+                          >
+                          <input
+                            type="text"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                            value="Barbería Elite Pro"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-gray-700 mb-2"
+                            >Dirección</label
+                          >
+                          <input
+                            type="text"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                            value="Av. Principal 123, Ciudad"
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-gray-700 mb-2"
+                            >Teléfono</label
+                          >
+                          <input
+                            type="tel"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                            value="+1 234 567 890"
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-gray-700 mb-2">Email</label>
+                          <input
+                            type="email"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                            value="contacto@barberiaelitepro.com"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 class="text-lg font-bold mb-4">
+                        Configuración de Reservas
+                      </h3>
+                      <div class="space-y-4">
+                        <div>
+                          <label class="block text-gray-700 mb-2"
+                            >Anticipación Mínima (horas)*</label
+                          >
+                          <input
+                            type="number"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                            value="2"
+                            min="0"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-gray-700 mb-2"
+                            >Anticipación Máxima (días)*</label
+                          >
+                          <input
+                            type="number"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                            value="30"
+                            min="1"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-gray-700 mb-2"
+                            >Duración entre Citas (min)*</label
+                          >
+                          <input
+                            type="number"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                            value="15"
+                            min="0"
+                            required
+                          />
+                        </div>
+                        <div class="flex items-center">
+                          <input
+                            type="checkbox"
+                            id="requireDeposit"
+                            class="rounded text-secondary focus:ring-secondary"
+                          />
+                          <label for="requireDeposit" class="ml-2 text-gray-700"
+                            >Requerir depósito para reservar</label
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mb-8">
+                    <h3 class="text-lg font-bold mb-4">
+                      Configuración de Notificaciones
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div
+                        class="bg-gray-50 p-4 rounded-lg border border-gray-200"
+                      >
+                        <div class="flex items-center justify-between mb-2">
+                          <label class="text-gray-700 font-medium"
+                            >Recordatorio Cliente</label
+                          >
+                          <input
+                            type="checkbox"
+                            class="rounded text-secondary focus:ring-secondary"
+                            checked
+                          />
+                        </div>
+                        <div class="flex items-center">
+                          <select
+                            class="border rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                          >
+                            <option>24 horas antes</option>
+                            <option>12 horas antes</option>
+                            <option>6 horas antes</option>
+                            <option>1 hora antes</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div
+                        class="bg-gray-50 p-4 rounded-lg border border-gray-200"
+                      >
+                        <div class="flex items-center justify-between mb-2">
+                          <label class="text-gray-700 font-medium"
+                            >Notificación Nueva Reserva</label
+                          >
+                          <input
+                            type="checkbox"
+                            class="rounded text-secondary focus:ring-secondary"
+                            checked
+                          />
+                        </div>
+                      </div>
+
+                      <div
+                        class="bg-gray-50 p-4 rounded-lg border border-gray-200"
+                      >
+                        <div class="flex items-center justify-between mb-2">
+                          <label class="text-gray-700 font-medium"
+                            >Recordatorio Barbero</label
+                          >
+                          <input
+                            type="checkbox"
+                            class="rounded text-secondary focus:ring-secondary"
+                            checked
+                          />
+                        </div>
+                        <div class="flex items-center">
+                          <select
+                            class="border rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+                          >
+                            <option>30 minutos antes</option>
+                            <option>15 minutos antes</option>
+                            <option>5 minutos antes</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <button
+                      type="button"
+                      class="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-100 mr-3"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-amber-700"
+                    >
+                      Guardar Cambios
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Business Hours Tab -->
+          <div id="business-hours" class="tab-content">
+            <div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+              <div class="px-6 py-4 border-b flex justify-between items-center">
+                <h2 class="text-xl font-bold">Horario Comercial</h2>
+                <button
+                  id="addSpecialDayBtn"
+                  class="bg-secondary hover:bg-amber-700 text-white font-medium py-1 px-4 rounded-lg text-sm"
+                >
+                  <i class="fas fa-plus mr-1"></i> Día Especial
+                </button>
+              </div>
+              <div class="p-6">
+                <form id="businessHoursForm">
+                  <div class="overflow-x-auto">
+                    <table class="w-full">
+                      <thead>
+                        <tr class="border-b">
+                          <th class="pb-3 text-left">Día</th>
+                          <th class="pb-3 text-left">Estado</th>
+                          <th class="pb-3 text-left">Horario de Apertura</th>
+                          <th class="pb-3 text-left">Horario de Cierre</th>
+                          <th class="pb-3 text-left">Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y">
+                        <tr>
+                          <td class="py-4">Lunes</td>
+                          <td>
+                            <label class="inline-flex items-center">
+                              <input
+                                type="checkbox"
+                                class="rounded text-secondary focus:ring-secondary"
+                                checked
+                              />
+                              <span class="ml-2">Abierto</span>
+                            </label>
+                          </td>
+                          <td>
+                            <input
+                              type="time"
+                              class="border rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-secondary"
+                              value="09:00"
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="time"
+                              class="border rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-secondary"
+                              value="18:00"
+                            />
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              class="text-blue-500 hover:text-blue-700"
+                            >
+                              <i class="fas fa-copy"></i> Copiar
+                            </button>
+                          </td>
+                        </tr>
+                        <!-- More days... -->
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="mt-8">
+                    <h3 class="text-lg font-bold mb-4">Días Especiales</h3>
+                    <div
+                      class="bg-gray-50 p-4 rounded-lg border border-gray-200"
+                    >
+                      <p class="text-gray-500 text-center">
+                        No hay días especiales programados
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end mt-6">
+                    <button
+                      type="button"
+                      class="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-100 mr-3"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-amber-700"
+                    >
+                      Guardar Horario
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Special Day Modal -->
+          <div
+            id="specialDayModal"
+            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+          >
+            <div class="bg-white rounded-lg max-w-md w-full mx-4">
+              <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                  <h3 class="text-xl font-bold">Agregar Día Especial</h3>
+                  <button
+                    id="closeSpecialDayModal"
+                    class="text-gray-500 hover:text-gray-700"
+                  >
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+
+                <form id="specialDayForm">
+                  <div class="space-y-4">
+                    <div>
+                      <label class="block text-gray-700 mb-2">Fecha*</label>
+                      <input
+                        type="date"
+                        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label class="block text-gray-700 mb-2"
+                        >Descripción</label
+                      >
+                      <input
+                        type="text"
+                        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                        placeholder="Ej: Día festivo, mantenimiento, etc."
+                      />
+                    </div>
+
+                    <div>
+                      <label class="block text-gray-700 mb-2">Tipo*</label>
+                      <select
+                        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                        required
+                      >
+                        <option value="">Seleccionar tipo</option>
+                        <option value="closed">Cerrado todo el día</option>
+                        <option value="special">Horario especial</option>
+                        <option value="holiday">Día festivo</option>
+                      </select>
+                    </div>
+
+                    <div id="specialHoursFields" class="hidden">
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-gray-700 mb-2"
+                            >Hora Apertura*</label
+                          >
+                          <input
+                            type="time"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-gray-700 mb-2"
+                            >Hora Cierre*</label
+                          >
+                          <input
+                            type="time"
+                            class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 pt-4">
+                      <button
+                        type="button"
+                        id="cancelSpecialDayBtn"
+                        class="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-100"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="submit"
+                        class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-amber-700"
+                      >
+                        Guardar
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Service Modal -->
+    <div
+      id="serviceModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div
+        class="bg-white rounded-lg max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto"
+      >
+        <div class="p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 id="serviceModalTitle" class="text-xl font-bold">
+              Nuevo Servicio
+            </h3>
+            <button
+              id="closeServiceModal"
+              class="text-gray-500 hover:text-gray-700"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <form id="serviceForm">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-gray-700 mb-2"
+                  >Nombre del Servicio*</label
+                >
+                <input
+                  type="text"
+                  id="serviceName"
+                  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                  required
+                />
+              </div>
+
+              <div>
+                <label class="block text-gray-700 mb-2">Descripción*</label>
+                <textarea
+                  id="serviceDescription"
+                  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-gray-700 mb-2">Precio ($)*</label>
+                  <input
+                    type="number"
+                    id="servicePrice"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                    required
+                  />
+                </div>
+                <div>
+                  <label class="block text-gray-700 mb-2"
+                    >Duración (min)*</label
+                  >
+                  <input
+                    type="number"
+                    id="serviceDuration"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-gray-700 mb-2">Icono</label>
+                <select
+                  id="serviceIcon"
+                  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                >
+                  <option value="cut">Corte (fa-cut)</option>
+                  <option value="user-tie">Afeitado (fa-user-tie)</option>
+                  <option value="spa">Barba (fa-spa)</option>
+                  <option value="crown">Premium (fa-crown)</option>
+                </select>
+              </div>
+
+              <div class="flex justify-end space-x-3 pt-4">
+                <button
+                  type="button"
+                  id="cancelServiceBtn"
+                  class="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-100"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-amber-700"
+                >
+                  Guardar Servicio
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Promotion Modal -->
+    <div
+      id="promotionModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"
+    >
+      <div
+        class="bg-white rounded-lg max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto"
+      >
+        <div class="p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 id="promotionModalTitle" class="text-xl font-bold">
+              Nueva Promoción
+            </h3>
+            <button
+              id="closePromotionModal"
+              class="text-gray-500 hover:text-gray-700"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <form id="promotionForm">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-gray-700 mb-2">Título*</label>
+                <input
+                  type="text"
+                  id="promotionTitle"
+                  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                  required
+                />
+              </div>
+
+              <div>
+                <label class="block text-gray-700 mb-2">Descripción*</label>
+                <textarea
+                  id="promotionDescription"
+                  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+
+              <div>
+                <label class="block text-gray-700 mb-2">Imagen</label>
+                <div
+                  class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center"
+                >
+                  <i class="fas fa-image text-3xl text-gray-400 mb-2"></i>
+                  <p class="text-gray-500">
+                    Arrastra una imagen o haz clic para seleccionar
+                  </p>
+                  <input
+                    type="file"
+                    id="promotionImage"
+                    class="hidden"
+                    accept="image/*"
+                  />
+                  <button
+                    type="button"
+                    id="uploadImageBtn"
+                    class="mt-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm"
+                  >
+                    Seleccionar Imagen
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-gray-700 mb-2"
+                    >Precio Promoción ($)*</label
+                  >
+                  <input
+                    type="number"
+                    id="promotionPrice"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                    required
+                  />
+                </div>
+                <div>
+                  <label class="block text-gray-700 mb-2">Descuento (%)*</label>
+                  <input
+                    type="number"
+                    id="promotionDiscount"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-gray-700 mb-2">Fecha Inicio*</label>
+                  <input
+                    type="date"
+                    id="promotionStart"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                    required
+                  />
+                </div>
+                <div>
+                  <label class="block text-gray-700 mb-2">Fecha Fin*</label>
+                  <input
+                    type="date"
+                    id="promotionEnd"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-gray-700 mb-2"
+                  >Servicios Incluidos*</label
+                >
+                <select
+                  id="promotionServices"
+                  class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                  multiple
+                >
+                  <option value="1">Corte Clásico</option>
+                  <option value="2">Afeitado Premium</option>
+                  <option value="3">Arreglo de Barba</option>
+                  <option value="4">Servicio Completo</option>
+                </select>
+              </div>
+
+              <div class="flex justify-end space-x-3 pt-4">
+                <button
+                  type="button"
+                  id="cancelPromotionBtn"
+                  class="px-4 py-2 border rounded-lg text-gray-700 hover:bg-gray-100"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-amber-700"
+                >
+                  Guardar Promoción
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js"></script>
+
+    <script>
+      // Initialize DataTables
+      $(document).ready(function () {
+        $("#reservationsTable").DataTable({
+          responsive: true,
+          language: {
+            url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json",
+          },
+        });
+
+        $("#servicesTable").DataTable({
+          responsive: true,
+          language: {
+            url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json",
+          },
+        });
+
+        $("#financialTable").DataTable({
+          responsive: true,
+          language: {
+            url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json",
+          },
+        });
+      });
+
+      // Tab Navigation
+      document.querySelectorAll(".tab-link").forEach((link) => {
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          const tabId = this.getAttribute("data-tab");
+
+          // Update active tab
+          document.querySelectorAll(".tab-link").forEach((tab) => {
+            tab.classList.remove("text-white", "bg-gray-800");
+            tab.classList.add(
+              "text-gray-300",
+              "hover:text-white",
+              "hover:bg-gray-800"
+            );
+          });
+          this.classList.add("text-white", "bg-gray-800");
+          this.classList.remove(
+            "text-gray-300",
+            "hover:text-white",
+            "hover:bg-gray-800"
+          );
+
+          // Show selected tab content
+          document.querySelectorAll(".tab-content").forEach((content) => {
+            content.classList.remove("active");
+          });
+          document.getElementById(tabId).classList.add("active");
+
+          // Update page title
+          document.getElementById("pageTitle").textContent =
+            this.querySelector(".sidebar-text").textContent;
+        });
+      });
+
+      // Report Tabs
+      document.querySelectorAll("[data-report]").forEach((button) => {
+        button.addEventListener("click", function () {
+          const reportId = this.getAttribute("data-report");
+
+          // Update active report tab
+          document.querySelectorAll("[data-report]").forEach((tab) => {
+            tab.classList.remove("active");
+          });
+          this.classList.add("active");
+
+          // Show selected report content
+          document.querySelectorAll(".report-content").forEach((content) => {
+            content.classList.remove("active");
+          });
+          document.getElementById(reportId + "Report").classList.add("active");
+        });
+      });
+
+      // Service Modal
+      document
+        .getElementById("addServiceBtn")
+        .addEventListener("click", function () {
+          document.getElementById("serviceModalTitle").textContent =
+            "Nuevo Servicio";
+          document.getElementById("serviceForm").reset();
+          document.getElementById("serviceModal").classList.remove("hidden");
+        });
+
+      document.querySelectorAll(".edit-service").forEach((button) => {
+        button.addEventListener("click", function () {
+          const serviceRow = this.closest("tr");
+          document.getElementById("serviceModalTitle").textContent =
+            "Editar Servicio";
+
+          // Fill form with service data (in a real app, this would come from your data)
+          document.getElementById("serviceName").value =
+            serviceRow.querySelector("td:first-child span").textContent;
+          document.getElementById("serviceDescription").value =
+            serviceRow.querySelector("td:nth-child(2)").textContent;
+          document.getElementById("servicePrice").value = serviceRow
+            .querySelector("td:nth-child(3)")
+            .textContent.replace("$", "");
+          document.getElementById("serviceDuration").value = serviceRow
+            .querySelector("td:nth-child(4)")
+            .textContent.replace(" min", "");
+
+          document.getElementById("serviceModal").classList.remove("hidden");
+        });
+      });
+
+      document
+        .getElementById("closeServiceModal")
+        .addEventListener("click", function () {
+          document.getElementById("serviceModal").classList.add("hidden");
+        });
+
+      document
+        .getElementById("cancelServiceBtn")
+        .addEventListener("click", function () {
+          document.getElementById("serviceModal").classList.add("hidden");
+        });
+
+      document
+        .getElementById("serviceForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          // In a real app, you would save the service here
+          Swal.fire(
+            "¡Guardado!",
+            "El servicio ha sido guardado correctamente",
+            "success"
+          );
+          document.getElementById("serviceModal").classList.add("hidden");
+        });
+
+      // Promotion Modal
+      document
+        .getElementById("addPromotionBtn")
+        .addEventListener("click", function () {
+          document.getElementById("promotionModalTitle").textContent =
+            "Nueva Promoción";
+          document.getElementById("promotionForm").reset();
+          document.getElementById("promotionModal").classList.remove("hidden");
+        });
+
+      document.querySelectorAll(".edit-promo").forEach((button) => {
+        button.addEventListener("click", function () {
+          const promoCard = this.closest(".promo-card");
+          document.getElementById("promotionModalTitle").textContent =
+            "Editar Promoción";
+
+          // Fill form with promotion data (in a real app, this would come from your data)
+          document.getElementById("promotionTitle").value =
+            promoCard.querySelector("h3").textContent;
+          document.getElementById("promotionDescription").value =
+            promoCard.querySelector("p.text-gray-600").textContent;
+          document.getElementById("promotionPrice").value = promoCard
+            .querySelector("span.text-primary")
+            .textContent.replace("$", "");
+          document.getElementById("promotionDiscount").value = promoCard
+            .querySelector("div.absolute")
+            .textContent.replace("-", "")
+            .replace("%", "");
+
+          document.getElementById("promotionModal").classList.remove("hidden");
+        });
+      });
+
+      document
+        .getElementById("closePromotionModal")
+        .addEventListener("click", function () {
+          document.getElementById("promotionModal").classList.add("hidden");
+        });
+
+      document
+        .getElementById("cancelPromotionBtn")
+        .addEventListener("click", function () {
+          document.getElementById("promotionModal").classList.add("hidden");
+        });
+
+      document
+        .getElementById("promotionForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          // In a real app, you would save the promotion here
+          Swal.fire(
+            "¡Guardado!",
+            "La promoción ha sido guardada correctamente",
+            "success"
+          );
+          document.getElementById("promotionModal").classList.add("hidden");
+        });
+
+      // Initialize Charts
+      // Reservations Chart
+      const reservationsCtx = document
+        .getElementById("reservationsChart")
+        .getContext("2d");
+      const reservationsChart = new Chart(reservationsCtx, {
+        type: "bar",
+        data: {
+          labels: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"],
+          datasets: [
+            {
+              label: "Reservaciones",
+              data: [5, 7, 8, 6, 9, 12, 10],
+              backgroundColor: "#d97706",
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false,
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 2,
+              },
+            },
+          },
+        },
+      });
+
+      // Services Chart
+      const servicesCtx = document
+        .getElementById("servicesChart")
+        .getContext("2d");
+      const servicesChart = new Chart(servicesCtx, {
+        type: "doughnut",
+        data: {
+          labels: [
+            "Corte Clásico",
+            "Afeitado Premium",
+            "Arreglo Barba",
+            "Servicio Completo",
+          ],
+          datasets: [
+            {
+              data: [35, 25, 20, 20],
+              backgroundColor: ["#d97706", "#3b82f6", "#8b5cf6", "#10b981"],
+              borderWidth: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: "bottom",
+            },
+          },
+          cutout: "70%",
+        },
+      });
+
+      // Initialize Monthly Revenue Chart
+      const monthlyRevenueCtx = document
+        .getElementById("monthlyRevenueChart")
+        .getContext("2d");
+      const monthlyRevenueChart = new Chart(monthlyRevenueCtx, {
+        type: "bar",
+        data: {
+          labels: [
+            "Ene",
+            "Feb",
+            "Mar",
+            "Abr",
+            "May",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dic",
+          ],
+          datasets: [
+            {
+              label: "Ingresos",
+              data: [
+                3200, 3800, 4200, 3900, 4500, 4800, 5100, 4900, 4700, 5200,
+                5500, 6000,
+              ],
+              backgroundColor: "#d97706",
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false,
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function (value) {
+                  return "$" + value.toLocaleString();
+                },
+              },
+            },
+          },
+        },
+      });
+
+      // Initialize Payment Methods Chart
+      const paymentMethodsCtx = document
+        .getElementById("paymentMethodsChart")
+        .getContext("2d");
+      const paymentMethodsChart = new Chart(paymentMethodsCtx, {
+        type: "doughnut",
+        data: {
+          labels: ["Efectivo", "Tarjeta", "Transferencia", "Otros"],
+          datasets: [
+            {
+              data: [35, 45, 15, 5],
+              backgroundColor: ["#d97706", "#3b82f6", "#10b981", "#8b5cf6"],
+              borderWidth: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: "bottom",
+            },
+          },
+          cutout: "70%",
+        },
+      });
+
+      // Toggle Sidebar
+      document
+        .getElementById("toggleSidebar")
+        .addEventListener("click", function () {
+          document.getElementById("sidebar").classList.toggle("collapsed");
+        });
+
+      // Initialize Calendar
+      document.addEventListener("DOMContentLoaded", function () {
+        const calendarEl = document.getElementById("adminCalendar");
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+          initialView: "dayGridMonth",
+          headerToolbar: {
+            left: "prev,next today",
+            center: "title",
+            right: "dayGridMonth,timeGridWeek",
+          },
+          events: [
+            {
+              title: "Corte Clásico - Carlos",
+              start:
+                luxon.DateTime.local().plus({ days: 1 }).toISODate() +
+                "T10:00:00",
+              end:
+                luxon.DateTime.local().plus({ days: 1 }).toISODate() +
+                "T10:30:00",
+              backgroundColor: "#d97706",
+              borderColor: "#d97706",
+            },
+            {
+              title: "Afeitado - Alejandro",
+              start:
+                luxon.DateTime.local().plus({ days: 1 }).toISODate() +
+                "T11:30:00",
+              end:
+                luxon.DateTime.local().plus({ days: 1 }).toISODate() +
+                "T12:15:00",
+              backgroundColor: "#3b82f6",
+              borderColor: "#3b82f6",
+            },
+            {
+              title: "Servicio Completo - Miguel",
+              start:
+                luxon.DateTime.local().plus({ days: 1 }).toISODate() +
+                "T14:00:00",
+              end:
+                luxon.DateTime.local().plus({ days: 1 }).toISODate() +
+                "T15:30:00",
+              backgroundColor: "#8b5cf6",
+              borderColor: "#8b5cf6",
+            },
+          ],
+          eventClick: function (info) {
+            Swal.fire({
+              title: info.event.title,
+              html: `
+                            <p><strong>Fecha:</strong> ${luxon.DateTime.fromISO(
+                              info.event.startStr
+                            ).toFormat("dd/MM/yyyy")}</p>
+                            <p><strong>Hora:</strong> ${luxon.DateTime.fromISO(
+                              info.event.startStr
+                            ).toFormat("HH:mm")} - ${luxon.DateTime.fromISO(
+                info.event.endStr
+              ).toFormat("HH:mm")}</p>
+                        `,
+              icon: "info",
+              confirmButtonColor: "#d97706",
+            });
+          },
+        });
+        calendar.render();
+      });
+
+      // Special Day Modal
+      document
+        .getElementById("addSpecialDayBtn")
+        .addEventListener("click", function () {
+          document.getElementById("specialDayModal").classList.remove("hidden");
+        });
+
+      document
+        .getElementById("closeSpecialDayModal")
+        .addEventListener("click", function () {
+          document.getElementById("specialDayModal").classList.add("hidden");
+        });
+
+      document
+        .getElementById("cancelSpecialDayBtn")
+        .addEventListener("click", function () {
+          document.getElementById("specialDayModal").classList.add("hidden");
+        });
+
+      document
+        .getElementById("specialDayForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          Swal.fire(
+            "¡Guardado!",
+            "El día especial ha sido programado",
+            "success"
+          );
+          document.getElementById("specialDayModal").classList.add("hidden");
+        });
+
+      // Show/hide special hours fields based on selection
+      document
+        .querySelector("#specialDayForm select")
+        .addEventListener("change", function () {
+          const specialHoursFields =
+            document.getElementById("specialHoursFields");
+          if (this.value === "special") {
+            specialHoursFields.classList.remove("hidden");
+          } else {
+            specialHoursFields.classList.add("hidden");
+          }
+        });
+
+      // Save system settings
+      document
+        .getElementById("systemSettingsForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          Swal.fire(
+            "¡Configuración Guardada!",
+            "Los cambios en la configuración del sistema han sido aplicados",
+            "success"
+          );
+        });
+
+      // Save business hours
+      document
+        .getElementById("businessHoursForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          Swal.fire(
+            "¡Horario Actualizado!",
+            "Los cambios en el horario comercial han sido guardados",
+            "success"
+          );
+        });
+    </script>
+  </body>
+</html>
